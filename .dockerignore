@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+.git
+.github
+.vscode
+.idea
+tests
+docs
+README.md
+CONTRIBUTING.md
+docker-compose.yml
+render.yaml
+eslint.config.js
+vitest.config.js
+npm-debug.log*
+*.md

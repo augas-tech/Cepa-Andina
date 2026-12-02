@@ -1,0 +1,35 @@
+{
+  "name": "cepa-andina-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing de Cepa Andina para la Evaluación 2 de INFO8002 · Computación en la Nube (UTEM).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:deploy": "node scripts/verify-deploy.mjs"
+  },
+  "keywords": [
+    "utem",
+    "computacion-en-la-nube",
+    "docker",
+    "github-actions",
+    "render"
+  ],
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

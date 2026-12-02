@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: cepa-andina-landing
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    # Nginx escucha en 8080; se lo declaramos a Render explícitamente.
+    envVars:
+      - key: PORT
+        value: 8080
+    # El despliegue lo dispara GitHub Actions con el deploy hook, no Render
+    # al detectar el push. Así el CD queda explícito y verificable.
+    autoDeployTrigger: 'off'
