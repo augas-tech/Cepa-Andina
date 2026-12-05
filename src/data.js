@@ -8,7 +8,7 @@ export const company = {
 };
 
 export const announcement =
-  'CyberDay Cepa Andina: envío gratis en compras sobre $50.000 y 15% de descuento con el código ANDINA15.';
+  'Demo en vivo — Envío gratis en tu primera compra con el código BIENVENIDO.';
 
 export const benefits = [
   {
