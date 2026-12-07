@@ -78,6 +78,49 @@ npm test           # Vitest, 14 pruebas
 npm audit --audit-level=high
 ```
 
+### Verificación de imagen Docker (Smoke Test)
+
+El proyecto incorpora un smoke test para comprobar que la imagen Docker no solo se construya correctamente, sino que también pueda ejecutarse y servir la landing.
+
+#### Requisitos
+
+- Docker Desktop instalado y en ejecución.
+- Node.js 20 o superior.
+- npm y `curl`.
+- Una terminal que disponga de `sh` (por ejemplo, Git Bash en Windows).
+
+#### Cómo ejecutar el smoke test
+
+Desde la raíz del repositorio, ejecutar los siguientes comandos:
+
+```bash
+# Instalar dependencias
+npm ci
+
+# Construir la imagen Docker
+docker build -t cepa-andina-landing:local .
+
+# Ejecutar el smoke test
+npm run verify:image
+```
+
+#### ¿Qué verifica?
+
+El script `scripts/smoke-test.sh` comprueba:
+
+1. **Disponibilidad:** el contenedor inicia correctamente y `/healthz` responde HTTP 200.
+2. **Versión:** `/version.json` contiene la versión esperada (`local`).
+3. **Contenido:** la página principal responde y contiene el texto "Cepa Andina".
+4. **Seguridad:** el contenedor utiliza el usuario 101, evitando ejecutar Nginx como root.
+
+Si todas las comprobaciones son exitosas, se muestra un mensaje indicando que el smoke test terminó correctamente.
+
+El contenedor temporal se elimina automáticamente al finalizar la prueba.
+
+Para más detalles sobre la verificación, consultar [docs/VERIFICACION.md](docs/VERIFICACION.md).
+
+
+
 ## Estructura del repositorio
 
 ```text
