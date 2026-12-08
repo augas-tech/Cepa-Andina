@@ -4,11 +4,13 @@
 
 ## Checklist
 
+> **No necesitas instalar Docker ni Node.** El CI ejecuta `npm ci`, lint, las 14 pruebas, `npm audit` y `docker build`. Marca solo lo que corresponda; el CI es la evidencia.
+
 - [ ] El cambio está en una rama `feature/*` o `develop`, no en `main`.
-- [ ] `npm run lint` pasa sin errores.
-- [ ] `npm test` pasa (14 pruebas).
+- [ ] `npm run lint` pasa (local o en el CI).
+- [ ] `npm test` pasa (14 pruebas; local o en el CI).
 - [ ] `npm audit --audit-level=high` no reporta vulnerabilidades altas/críticas.
-- [ ] `docker build -t cepa-andina-landing:pr .` funciona.
+- [ ] El build de la imagen Docker pasa en el CI. **No necesitas Docker instalado localmente.**
 - [ ] Actualicé la documentación si corresponde.
 - [ ] No incluí secretos, tokens ni archivos `.env`.
 

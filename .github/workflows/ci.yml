@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -20,10 +20,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -43,8 +43,11 @@ jobs:
       - name: Build de la imagen Docker
         run: docker build --tag cepa-andina-landing:ci .
 
+      - name: Smoke test del contenedor
+        run: sh scripts/smoke-test.sh cepa-andina-landing:ci ci
+
       - name: Escaneo de vulnerabilidades de la imagen (opcional)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         continue-on-error: true
         with:
           image-ref: cepa-andina-landing:ci
