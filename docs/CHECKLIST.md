@@ -11,11 +11,11 @@ Puntaje total: 100 puntos (85 grupales C1–C6 + 15 individuales C7). Este docum
 - [x] README con cómo ejecutar, diagrama Mermaid del pipeline y URLs.
 - [x] Plantilla de pull request (`.github/pull_request_template.md`).
 - [x] Estructura de proyecto y flujo de ramas documentados.
-- [ ] Configurar la protección de `main` en GitHub (Settings → Branches/Rulesets).
-- [ ] Agregar al profesor como colaborador de lectura.
-- [ ] Asegurar commits o PR de cada integrante.
+- [x] Protección de `main`: PR obligatorio, 1 aprobación y check de CI requerido.
+- [x] Repositorio público: el profesor accede sin invitación.
+- [x] Commits o PR propios de los 4 integrantes.
 - [x] Repositorio publicado en <https://github.com/augas-tech/Cepa-Andina>.
-- [ ] Confirmar la URL de producción en el README y en `PRODUCTION_URL`.
+- [x] URL de producción en el README y en `PRODUCTION_URL`.
 
 ## C2. Contenedor Docker — 15 pts
 
@@ -28,7 +28,8 @@ Puntaje total: 100 puntos (85 grupales C1–C6 + 15 individuales C7). Este docum
 - [x] `.dockerignore` excluye `node_modules`, tests, docs y archivos de Git.
 - [x] `docker compose up --build` levanta en <http://localhost:8080>.
 - [x] Healthcheck `/healthz`.
-- [ ] Probar `docker compose up --build` en el computador de la demo (Docker Desktop).
+- [x] Smoke test del contenedor en CI y antes del deploy (`scripts/smoke-test.sh`).
+- [ ] Probar `docker compose up --build` en el computador de la demo (si hay Docker disponible).
 
 ## C3. Integración continua — 20 pts
 
@@ -36,14 +37,15 @@ Puntaje total: 100 puntos (85 grupales C1–C6 + 15 individuales C7). Este docum
 | --- | --- |
 | Excelente (100 %) | Linter, al menos 3 pruebas, auditoría y build en cada PR; un check en rojo bloquea el merge. |
 
-- [x] `.github/workflows/ci.yml` corre en cada PR a `main`.
+- [x] `.github/workflows/ci.yml` corre en cada PR a `main` y `develop`.
 - [x] ESLint (`npm run lint`).
 - [x] 14 pruebas con Vitest (`npm test`).
 - [x] `npm audit --audit-level=high`.
 - [x] `docker build`.
+- [x] Smoke test del contenedor.
 - [x] Escaneo opcional con Trivy.
-- [ ] Marcar el check de CI como **required** en la protección de `main`.
-- [ ] Verificar que un PR con un error de lint o una prueba roja no permita mergear.
+- [x] Check de CI marcado como **required** en la protección de `main`.
+- [x] GitHub bloquea el merge si el check requerido falla o falta la aprobación.
 
 ## C4. Despliegue continuo — 20 pts
 
@@ -57,8 +59,9 @@ Puntaje total: 100 puntos (85 grupales C1–C6 + 15 individuales C7). Este docum
 - [x] Versión visible en el pie (`version.json` + `RENDER_GIT_COMMIT`).
 - [x] `RENDER_DEPLOY_HOOK_URL` en GitHub Secrets; `PRODUCTION_URL` como variable.
 - [x] Verificación posterior con `scripts/verify-deploy.mjs`.
-- [ ] Crear el servicio en Render y configurar el secret/variable.
-- [ ] Confirmar que no haya secretos en el historial del repositorio.
+- [x] Servicio creado en Render y secret/variable configurados.
+- [x] Smoke test del contenedor antes de disparar el deploy hook.
+- [x] Confirmado que no hay secretos en el historial del repositorio.
 
 ## C5. Demostración en vivo — 15 pts
 
@@ -69,9 +72,10 @@ Puntaje total: 100 puntos (85 grupales C1–C6 + 15 individuales C7). Este docum
 - [x] Guion minuto a minuto en [`docs/DEMO.md`](DEMO.md).
 - [x] Feature dummy de una línea en `src/data.js`.
 - [x] Plan B documentado por si Render falla.
+- [x] Flujo completo verificado con el PR #1: CI, aprobación, merge, deploy y versión.
 - [ ] Ensayar el flujo completo al menos una vez con el grupo.
 - [ ] Abrir la URL antes de la demo para despertar el servicio Free.
-- [ ] Confirmar quién aprueba el PR y quién expone cada bloque.
+- [x] Aprobación asignada a Ariel/Martín; cada integrante expone su aporte.
 
 ## C6. Coherencia con la Evaluación 1 — 5 pts
 

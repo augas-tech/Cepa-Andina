@@ -43,6 +43,9 @@ jobs:
       - name: Build de la imagen Docker
         run: docker build --tag cepa-andina-landing:ci .
 
+      - name: Smoke test del contenedor
+        run: sh scripts/smoke-test.sh cepa-andina-landing:ci ci
+
       - name: Escaneo de vulnerabilidades de la imagen (opcional)
         uses: aquasecurity/trivy-action@v0.36.0
         continue-on-error: true
