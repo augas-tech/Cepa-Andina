@@ -8,31 +8,26 @@ Proyecto de la **Evaluación 2** de **INFO8002 · Computación en la Nube** (UTE
 | Repositorio | `https://github.com/augas-tech/Cepa-Andina` |
 | URL de producción | `https://cepa-andina-landing.onrender.com` |
 | Plataforma | Render (contenedor Docker, plan Free) + GitHub Actions |
-| Integrantes | Completar con los 4–5 integrantes del grupo |
-
-> **Antes de entregar:** confirmar la URL real de Render (puede cambiar si el nombre del servicio ya está tomado) y completar la tabla de integrantes. Mantener ambos datos también en la plataforma del curso.
+| Integrantes | Agustín Ugas, Ariel Rios Tapia, Martín Caamaño Jofre y Diego Pérez |
+| Profesor | Héctor Eduardo Cifuentes Mella |
 
 ## Integrantes y aportes
 
-| Integrante | Rol principal | Commits / PR esperados |
+| Integrante | Rol principal | Aporte principal |
 | --- | --- | --- |
-| Nombre 1 | Infraestructura, Docker y Render | Dockerfile, `render.yaml`, deploy |
-| Martin Caamaño | Frontend y contenido | `src/app.js`, `src/styles.css`, `src/data.js` |
-| Ariel Rios | Calidad y CI | workflows, pruebas, ESLint |
-| Diego Pérez | Documentación y demo | README, `docs/DEMO.md`, guion |
-| Nombre 5 (opcional) | Seguridad y verificación | secretos, `scripts/verify-deploy.mjs` |
-
-**Profesor:** Hector Eduardo Cifuentes Mella
-
-**Regla de la pauta:** cada integrante debe tener commits o pull requests propios. Reemplazar esta tabla y repartir el trabajo real antes de la entrega.
+| Agustín Ugas | Infraestructura, Docker y CD | `Dockerfile`, `render.yaml`, `docker/` y workflows de CI/CD |
+| Ariel Rios Tapia | Verificación y documentación | Documentación del smoke test y revisión de PRs |
+| Martín Caamaño Jofre | Documentación del proyecto | `README.md` (equipo y profesor) |
+| Diego Pérez | Calidad y CI | `scripts/smoke-test.sh`, `docs/VERIFICACION.md` y pasos en CI/Deploy |
 
 ## Qué incluye
 
 - Landing responsive de Cepa Andina: propuesta de valor, vinos, servicios, club, historia, contacto y versión desplegada en el pie.
 - `Dockerfile` multi-stage: build con Node 22 Alpine y runtime con Nginx sin privilegios (UID 101), imagen liviana.
 - `.dockerignore`, healthcheck, cabeceras de seguridad y `docker compose` para levantar con un comando.
-- CI en cada pull request: `npm ci`, ESLint, 14 pruebas con Vitest, `npm audit --audit-level=high`, build de la imagen y escaneo opcional con Trivy.
-- CD al mergear en `main`: deploy hook de Render, luego verificación de HTTPS, contenido y versión (`/version.json`) contra el commit desplegado.
+- CI en cada pull request: `npm ci`, ESLint, 14 pruebas con Vitest, `npm audit --audit-level=high`, build de la imagen, smoke test del contenedor y escaneo opcional con Trivy.
+- CD al mergear en `main`: smoke test del contenedor, deploy hook de Render y verificación de HTTPS, contenido y versión (`/version.json`) contra el commit desplegado.
+- Smoke test reproducible en local (`npm run verify:image`) y en CI/Deploy, documentado en `docs/VERIFICACION.md`.
 - Versión visible en el pie: Render inyecta `RENDER_GIT_COMMIT`, el entrypoint genera `version.json` y la landing lo muestra como `Versión v<commit>`.
 - Documentación de flujo de ramas, protección de `main`, secretos, costos, relación con la Evaluación 1 y guion de la demo.
 
@@ -137,13 +132,15 @@ Para más detalles sobre la verificación, consultar [docs/VERIFICACION.md](docs
 │   └── nginx.conf              # Nginx sin root, CSP, healthcheck
 ├── docs/
 │   ├── DEMO.md                 # guion de la demostración de 10 minutos
-│   └── CHECKLIST.md            # mapeo contra la pauta C1–C7
+│   ├── CHECKLIST.md            # mapeo contra la pauta C1–C7
+│   └── VERIFICACION.md         # smoke test del contenedor
 ├── public/
 │   ├── favicon.svg
 │   ├── robots.txt
 │   └── version.json            # valor "dev"; el contenedor lo reemplaza
 ├── scripts/
-│   └── verify-deploy.mjs       # verificación posterior al deploy
+│   ├── verify-deploy.mjs       # verificación posterior al deploy
+│   └── smoke-test.sh           # smoke test del contenedor
 ├── src/
 │   ├── app.js                  # render de la landing e interacciones
 │   ├── data.js                 # contenido de Cepa Andina
@@ -166,38 +163,41 @@ Para más detalles sobre la verificación, consultar [docs/VERIFICACION.md](docs
 
 ```mermaid
 flowchart LR
-  subgraph PR["Pull request hacia main"]
+  subgraph PR["Pull request hacia main o develop"]
     A[Checkout] --> B[npm ci]
     B --> C[ESLint]
     C --> D[Vitest · 14 pruebas]
     D --> E[npm audit --audit-level=high]
     E --> F[docker build]
-    F --> G[Trivy · opcional]
+    F --> G[Smoke test del contenedor]
+    G --> H[Trivy · opcional]
   end
 
-  PR -->|"checks verdes + 1 aprobación"| H[Merge a main]
-  H --> I[GitHub Actions · Deploy]
-  I --> J[Deploy hook de Render]
-  J --> K[Build Docker y arranque Nginx]
-  K --> L["verify-deploy.mjs: HTTPS + HTML + /version.json == commit"]
+  PR -->|"checks verdes + 1 aprobación"| I[Merge a main]
+  I --> J[GitHub Actions · Deploy]
+  J --> K[Smoke test del contenedor]
+  K --> L[Deploy hook de Render]
+  L --> M[Build Docker y arranque Nginx]
+  M --> N["verify-deploy.mjs: HTTPS + HTML + /version.json == commit"]
 ```
 
 ### CI — `.github/workflows/ci.yml`
 
-Se ejecuta en cada `pull_request` hacia `main` (y manualmente con `workflow_dispatch`). Corre, en orden:
+Se ejecuta en cada `pull_request` hacia `main` o `develop` (y manualmente con `workflow_dispatch`). Corre, en orden:
 
 1. `npm ci` para una instalación reproducible.
 2. `npm run lint` con ESLint; cualquier error rompe el check.
 3. `npm test` con Vitest; 14 pruebas en 3 archivos.
 4. `npm audit --audit-level=high`; una vulnerabilidad alta o crítica rompe el check.
 5. `docker build` para comprobar que el Dockerfile funciona.
-6. Escaneo opcional con Trivy (`continue-on-error: true`, no bloquea la nota).
+6. `scripts/smoke-test.sh` sobre la imagen: healthcheck, versión, contenido y usuario no root.
+7. Escaneo opcional con Trivy (`continue-on-error: true`, no bloquea la nota).
 
 Un check en rojo **impide el merge** porque `main` exige el check de CI y una aprobación. Ver [Protección de `main`](#protección-de-main).
 
 ### CD — `.github/workflows/deploy.yml`
 
-Se ejecuta en cada push a `main` (es decir, después de un merge). Vuelve a correr lint, pruebas, auditoría y build como defensa, dispara el **deploy hook** de Render y espera hasta 10 minutos a que:
+Se ejecuta en cada push a `main` (es decir, después de un merge). Vuelve a correr lint, pruebas, auditoría, build y smoke test como defensa, dispara el **deploy hook** de Render y espera hasta 10 minutos a que:
 
 - `https://<url>/version.json` responda con el commit que disparó el pipeline.
 - La página principal responda HTTP 200 y contenga “Cepa Andina”.
@@ -386,7 +386,7 @@ El guion minuto a minuto está en [`docs/DEMO.md`](docs/DEMO.md). Resumen:
 1. Mostrar la landing y la versión en el pie.
 2. Crear una rama `feature/banner-demo`, cambiar el aviso en `src/data.js`.
 3. Commit, push y abrir PR hacia `main`.
-4. Mostrar CI en verde (lint, 14 pruebas, auditoría, build).
+4. Mostrar CI en verde (lint, 14 pruebas, auditoría, build y smoke test).
 5. Pedir aprobación a otro integrante y mergear.
 6. Mostrar el workflow **Deploy** y la versión nueva en producción.
 7. Cerrar con costos y mejoras.
@@ -410,12 +410,14 @@ Se utilizó inteligencia artificial como apoyo para estructurar el proyecto, gen
 ## Enlaces y pendientes de entrega
 
 - [x] Publicar el repositorio en <https://github.com/augas-tech/Cepa-Andina>.
-- [ ] Confirmar la URL real de Render.
-- [ ] Completar nombres de integrantes y asegurar commits/PR de cada uno.
-- [ ] Configurar protección de `main` y agregar al profesor como colaborador de lectura.
-- [ ] Configurar `RENDER_DEPLOY_HOOK_URL` y `PRODUCTION_URL`.
-- [ ] Ejecutar el flujo completo de demo al menos una vez antes del 10 de diciembre.
-- [ ] Publicar repositorio y URL en la plataforma del curso antes del miércoles 9 de diciembre de 2026, 23:59 h.
+- [x] Confirmar la URL de producción en Render.
+- [x] Integrantes con commits/PR propios y tabla actualizada.
+- [x] Proteger `main` con PR, 1 aprobación y checks obligatorios.
+- [x] Repositorio público: el profesor accede sin invitación.
+- [x] Configurar `RENDER_DEPLOY_HOOK_URL` y `PRODUCTION_URL`.
+- [x] Verificar el deploy completo y la versión en producción.
+- [ ] Ensayar la demo completa antes del 10 de diciembre.
+- [ ] Publicar el repositorio y la URL en la plataforma del curso antes del miércoles 9 de diciembre de 2026, 23:59 h.
 
 ## Referencias
 
