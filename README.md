@@ -19,7 +19,7 @@ Proyecto de la **Evaluación 2** de **INFO8002 · Computación en la Nube** (UTE
 | Nombre 1 | Infraestructura, Docker y Render | Dockerfile, `render.yaml`, deploy |
 | Nombre 2 | Frontend y contenido | `src/app.js`, `src/styles.css`, `src/data.js` |
 | Nombre 3 | Calidad y CI | workflows, pruebas, ESLint |
-| Nombre 4 | Documentación y demo | README, `docs/DEMO.md`, guion |
+| Diego Pérez | Documentación y demo | README, `docs/DEMO.md`, guion |
 | Nombre 5 (opcional) | Seguridad y verificación | secretos, `scripts/verify-deploy.mjs` |
 
 **Regla de la pauta:** cada integrante debe tener commits o pull requests propios. Reemplazar esta tabla y repartir el trabajo real antes de la entrega.
