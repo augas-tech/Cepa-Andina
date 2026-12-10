@@ -8,7 +8,7 @@ export const company = {
 };
 
 export const announcement =
-  'Oferta de lanzamiento — Envío gratis en tu primera compra con el código BIENVENIDO.';
+  'Demo en vivo — Envío gratis en tu primera compra con el código BIENVENIDO.';
 
 export const benefits = [
   {
